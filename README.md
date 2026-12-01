@@ -234,14 +234,7 @@ Open `http://localhost:5173` in your browser.
 | 11 | Deployment | Pending |
 | 12 | Final Release | Pending |
 
----
 
-## Developer
-
-**Gargi Verma**  
-B.Tech – Computer Science and Engineering
-
----
 
 <div align="center">
 
