@@ -76,7 +76,7 @@ export default function AuthLayout({
           <Link to="/" className="inline-flex flex-col items-center gap-3 group">
             <motion.img
               src={brewlyLogo}
-              alt="BREWLY — Café Discovery Platform"
+              alt="BREWLY — Discover. Explore. Sip."
               animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
               className="w-44 h-44 xl:w-52 xl:h-52 object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.45)] group-hover:scale-[1.03] transition-transform duration-200"
@@ -84,9 +84,7 @@ export default function AuthLayout({
           </Link>
 
           <p className="mt-4 text-base font-medium text-[#f5e7df] leading-relaxed">
-            Discover &bull; Save &bull; Experience
-            <br />
-            Your Favourite Cafes
+            Discover. Explore. Sip.
           </p>
         </motion.div>
       </aside>

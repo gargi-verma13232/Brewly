@@ -183,7 +183,7 @@ export default function About() {
                 />
                 <motion.img
                   src={brewlyLogo}
-                  alt="BREWLY — Café Discovery Platform"
+                  alt="BREWLY — Discover. Explore. Sip."
                   animate={
                     prefersReducedMotion ? undefined : { y: [0, -7, 0] }
                   }

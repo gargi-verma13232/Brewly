@@ -132,7 +132,7 @@ export default function Home() {
                 className="inline-flex items-center gap-2 text-[12px] sm:text-[13px] font-semibold tracking-[0.22em] uppercase text-[#8b4c32] dark:text-[#dca589] mb-4"
               >
                 <Sparkles size={14} className="text-[#a66bc0] dark:text-[#d2a3e8]" />
-                <span>CAFÉ DISCOVERY PLATFORM</span>
+                <span>DISCOVER. EXPLORE. SIP.</span>
               </motion.div>
 
               <h1 className="font-display text-[42px] sm:text-[54px] xl:text-[62px] font-extrabold leading-[1.05] text-[#492515] dark:text-[#f8ede7] tracking-[-0.01em] m-0">
