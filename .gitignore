@@ -15,14 +15,8 @@ coverage/
 *.log
 logs/
 
-# Temporary files
-tmp/
-temp/
-
-# Editor files
+# Editor and OS files
 .vscode/
 .idea/
-
-# OS files
 .DS_Store
 Thumbs.db

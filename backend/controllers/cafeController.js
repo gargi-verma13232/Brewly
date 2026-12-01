@@ -1,6 +1,8 @@
 const googlePlacesService = require("../services/googlePlacesService");
 const asyncHandler = require("../utils/asyncHandler");
 
+const PHOTO_NAME_PATTERN = /^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_.-]+$/;
+
 const getNearbyCafes = asyncHandler(async (req, res) => {
     const { latitude, longitude, radius = 5000 } = req.query;
 
@@ -62,8 +64,32 @@ const getCafeDetails = asyncHandler(async (req, res) => {
     });
 });
 
+const getCafePhoto = asyncHandler(async (req, res) => {
+    const { name, maxWidthPx = 800 } = req.query;
+
+    if (
+        !name ||
+        typeof name !== "string" ||
+        name.includes("..") ||
+        !PHOTO_NAME_PATTERN.test(name.trim())
+    ) {
+        res.status(400);
+        throw new Error("Valid Google Places photo reference is required");
+    }
+
+    const { data, contentType } = await googlePlacesService.fetchPlacePhoto(
+        name.trim(),
+        maxWidthPx
+    );
+
+    res.set("Content-Type", contentType);
+    res.set("Cache-Control", "public, max-age=86400");
+    res.status(200).send(Buffer.from(data));
+});
+
 module.exports = {
     getNearbyCafes,
     searchCafes,
-    getCafeDetails
+    getCafeDetails,
+    getCafePhoto
 };
