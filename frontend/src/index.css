@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,500..800;1,500..800&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --cream: #fff8f5;
   --cream-soft: #fffdfb;
@@ -9,22 +11,35 @@
   --brown-body: #3b2116;
   --lavender: #ead8f0;
   --lavender-dark: #a66bc0;
+  --brewly-bg: #fff8f5;
+  --brewly-text: #3b2116;
+  --brewly-shimmer-base: #f1e4de;
+  --brewly-shimmer-highlight: #faf3f7;
+}
+
+.dark {
+  --brewly-bg: #160e0b;
+  --brewly-text: #f3e6df;
+  --brewly-shimmer-base: #2a1c16;
+  --brewly-shimmer-highlight: #3d2838;
 }
 
 @layer base {
   html {
     font-family: 'DM Sans', sans-serif;
-    color: var(--brown-body);
-    background-color: var(--cream);
+    color: var(--brewly-text);
+    background-color: var(--brewly-bg);
     scroll-behavior: smooth;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   body {
     margin: 0;
     min-width: 320px;
-    background-color: var(--cream);
-    color: var(--brown-body);
+    background-color: var(--brewly-bg);
+    color: var(--brewly-text);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   button,
@@ -48,10 +63,57 @@
   font-family: 'Playfair Display', serif;
 }
 
+/* BREWLY Dynamic Gradients */
+.brewly-banner-gradient {
+  background: linear-gradient(120deg, #fff6f1 0%, #fcf0ed 52%, #f4e8f5 100%);
+  background-size: 160% 160%;
+  animation: brewlyGradientDrift 14s ease-in-out infinite;
+}
+
+.dark .brewly-banner-gradient {
+  background: linear-gradient(120deg, #1b110d 0%, #241612 52%, #2c1a31 100%);
+  background-size: 160% 160%;
+  animation: brewlyGradientDrift 14s ease-in-out infinite;
+}
+
+@keyframes brewlyGradientDrift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Shimmer Skeleton */
+.brewly-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--brewly-shimmer-base) 18%,
+    var(--brewly-shimmer-highlight) 38%,
+    var(--brewly-shimmer-base) 58%
+  );
+  background-size: 220% 100%;
+  animation: brewlyShimmer 1.55s linear infinite;
+}
+
+@keyframes brewlyShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
 /* Leaflet map refinements to stay below sticky navbar and match BREWLY palette */
 .leaflet-container {
   font-family: 'DM Sans', sans-serif;
   z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) sepia(0.16);
 }
 
 .leaflet-control-zoom a {
@@ -64,7 +126,63 @@
   background-color: #f7eee9 !important;
 }
 
+.dark .leaflet-control-zoom a {
+  color: #f3e6df !important;
+  background-color: #241813 !important;
+  border-color: #3d2921 !important;
+}
+
+.dark .leaflet-control-zoom a:hover {
+  background-color: #32211b !important;
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(24, 15, 12, 0.82) !important;
+  color: #cbb5aa !important;
+}
+
+.dark .leaflet-control-attribution a {
+  color: #d6a9ea !important;
+}
+
 .brewly-map-pin {
   background: transparent;
   border: none;
+}
+
+.brewly-pin-inner {
+  animation: brewlyPinEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brewly-pin-selected {
+  animation: brewlyPinPulse 2s ease-in-out infinite;
+}
+
+@keyframes brewlyPinEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.65) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes brewlyPinPulse {
+  0%, 100% {
+    box-shadow: 0 6px 16px rgba(73, 37, 21, 0.28), 0 0 0 0 rgba(166, 107, 192, 0.45);
+  }
+  50% {
+    box-shadow: 0 8px 20px rgba(73, 37, 21, 0.34), 0 0 0 9px rgba(166, 107, 192, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brewly-banner-gradient,
+  .brewly-shimmer,
+  .brewly-pin-inner,
+  .brewly-pin-selected {
+    animation: none;
+  }
 }
