@@ -24,13 +24,6 @@ const CUISINE_OPTIONS = [
   { label: "Desserts", value: "dessert" },
 ];
 
-const PRICE_OPTIONS = [
-  { label: "Price", value: "" },
-  { label: "$ (Budget)", value: "PRICE_LEVEL_INEXPENSIVE" },
-  { label: "$$ (Moderate)", value: "PRICE_LEVEL_MODERATE" },
-  { label: "$$$ (Upscale)", value: "PRICE_LEVEL_EXPENSIVE" },
-];
-
 export default function FilterBar({
   filters,
   onFilterChange,
@@ -141,26 +134,6 @@ export default function FilterBar({
               className={pillSelectClass(Boolean(filters.cuisine))}
             >
               {CUISINE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={14}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#6b5349] dark:text-[#b49b8f]"
-            />
-          </motion.div>
-
-          {/* Price */}
-          <motion.div whileHover={{ y: -1 }} className="relative">
-            <select
-              aria-label="Filter by price level"
-              value={filters.priceLevel}
-              onChange={(e) => onFilterChange("priceLevel", e.target.value)}
-              className={pillSelectClass(Boolean(filters.priceLevel))}
-            >
-              {PRICE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>

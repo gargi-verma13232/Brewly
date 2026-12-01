@@ -4,16 +4,17 @@
 
 ### Discover. Explore. Sip.
 
-A location-based cafe discovery platform that helps users explore cafes, discover new places and find relevant information through an integrated search and mapping experience.
+A full-stack, location-based cafe discovery platform combining real-time cafe discovery, interactive Leaflet mapping, community reviews, favourites, and personalised preferences in a refined light/dark interface.
 
 **Full-Stack Web Application**
 
 <br/>
 
-![Development Status](https://img.shields.io/badge/Development-In%20Progress-2563EB?style=flat-square)
-![Frontend](https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Backend](https://img.shields.io/badge/Backend-Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
-![Database](https://img.shields.io/badge/Database-MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Development Status](https://img.shields.io/badge/Status-Integrated%20Full--Stack-16A34A?style=flat-square)
+![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%208-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Backend](https://img.shields.io/badge/Backend-Express%205%20%2B%20Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Database](https://img.shields.io/badge/Database-MongoDB%20%2B%20Mongoose-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Maps](https://img.shields.io/badge/Maps-Leaflet%20%2B%20OpenStreetMap-199900?style=flat-square&logo=leaflet&logoColor=white)
 
 </div>
 
@@ -21,214 +22,230 @@ A location-based cafe discovery platform that helps users explore cafes, discove
 
 ## Overview
 
-BREWLY is a cafe discovery application designed to simplify how users find and explore cafes across different locations.
+BREWLY helps coffee lovers find and explore cafes seamlessly without jumping across fragmented apps. It integrates **Google Places API (New)** on the backend with response caching and quota-resilient nearby fallback, **Leaflet + OpenStreetMap** interactive map visualisation on the frontend, and **MongoDB** persistence for user accounts, preferences, reviews, favourites, and recently viewed cafes.
 
-The platform combines location-based search, Google Places integration and interactive maps to provide a unified cafe discovery experience. Users can explore nearby cafes, search for places in other cities, examine available cafe information and maintain a personalised collection of favourite locations.
+---
 
-The application is being developed with a modular backend architecture, a responsive frontend and MongoDB for application-specific data management.
+## Implemented Features
 
-## Problem Statement
-
-Discovering suitable cafes, particularly in unfamiliar locations, often requires users to navigate multiple platforms to access location information, ratings, photographs and directions.
-
-BREWLY addresses this fragmentation by bringing essential cafe discovery functionality into a single application.
-
-## Core Capabilities
-
-| Module | Functionality |
+| Module | Capabilities |
 |---|---|
-| Location Services | Current-location detection and manual location selection |
-| Cafe Discovery | Location-based cafe search using Google Places |
-| Search | Search by city, locality and cafe name |
-| Map Integration | Interactive map with cafe locations |
-| Cafe Information | Available ratings, photographs, addresses and other place details |
-| Search Management | Filtering and sorting of discovery results |
-| User Authentication | Account registration and secure login |
-| Favourites | Save and manage preferred cafe references |
-| User Profile | Manage account information |
-| Recently Viewed | Maintain a history of explored places |
+| **Home (`/`)** | Parallax hero with search bar, quick discovery shortcuts (`Nearby`, `Top Rated`, `Trending`, `New Cafes`), and live featured cafes grid |
+| **Explore Cafes (`/explore`)** | Search by cafe name or locality, preset areas + GPS `Near Me`, filters (**Rating**, **Open Now**, **Distance**, **Cuisine**), sorting, **List** grid, and dedicated **Map** view |
+| **Interactive Map** | Leaflet map with OpenStreetMap tiles, dark-mode tile filter, custom BREWLY crest pins, fit-bounds & smooth selection panning, and a bottom-left selected cafe preview card |
+| **Cafe Details (`/cafe/:placeId`)** | Multi-photo gallery & directional lightbox, overview, Google Maps directions link, reviews tab with full CRUD for authenticated users, and visit tracking |
+| **Authentication (`/login`, `/signup`)** | JWT registration and login with bcrypt password hashing, password strength feedback, and protected routes |
+| **Favourites (`/favourites`)** | Save and remove favourite cafe `placeId` references persisted per user in MongoDB |
+| **Profile (`/profile`)** | Edit display name, toggle coffee/ambience preferences, inspect activity stats, and view/clear **Recently Viewed** history |
+| **About (`/about`)** | Platform overview and architecture highlights |
+| **Theme & Motion** | Persistent Light/Dark mode toggle, responsive mobile navigation, and reduced-motion-aware animations powered by `motion` |
+| **Outlet Photography** | Strict `placeId`-keyed manual image registry (`frontend/src/config/cafeImageMap.js`) backed by Google Places photo proxy (`/api/cafes/photo`) and BREWLY crest logo placeholders (`CafePhoto.jsx`) |
+
+---
 
 ## Technology Stack
 
-The application uses a JavaScript-based full-stack architecture.
-
-| Layer | Technology | Responsibility |
+| Layer | Technology | Version / Notes |
 |---|---|---|
-| Frontend | React.js | User interface |
-| Build Tool | Vite | Development and production builds |
-| Styling | Tailwind CSS | Interface styling |
-| Animations | Motion | UI animations |
-| Runtime | Node.js | Server-side execution |
-| Backend Framework | Express.js | REST API development |
-| Database | MongoDB | Application data persistence |
-| ODM | Mongoose | Database modelling |
-| Authentication | JWT | Authentication and authorisation |
-| Password Security | bcryptjs | Password hashing |
-| External Data | Google Places API (New) | Cafe discovery |
-| Maps | Google Maps JavaScript API | Map visualisation |
-| API Testing | Postman | Endpoint validation |
-| Version Control | Git and GitHub | Source code management |
+| **Frontend UI** | React + React Router | `react` 19, `react-router-dom` 7 (lazy-loaded route chunks) |
+| **Build & Styling** | Vite + Tailwind CSS | `vite` 8, `@tailwindcss/vite` 4 (`dark` class theme) |
+| **Animations & Icons** | Motion + Lucide React | `motion` 14, `lucide-react` |
+| **Maps** | Leaflet + OpenStreetMap | `leaflet` interactive map & custom HTML marker pins |
+| **HTTP Client** | Axios | Shared instance with JWT bearer & 401 interceptors |
+| **Backend Runtime** | Node.js + Express | `express` 5 REST API with `cors` & `express-validator` |
+| **Database** | MongoDB + Mongoose | `mongoose` 9 (`User`, `Favourite`, `Review`, `RecentlyViewed`) |
+| **Authentication** | JWT + bcryptjs | `jsonwebtoken` 9, `bcryptjs` 3 |
+| **Places Data** | Google Places API (New) | `places.googleapis.com/v1` with in-memory/temp-disk cache & Nearby Search fallback |
+
+---
 
 ## System Architecture
 
-BREWLY follows a client-server architecture with an external location-services integration.
-
 ```mermaid
 flowchart TB
-    U[User] --> FE[React Frontend]
+    U[User] --> FE[React 19 + Vite Frontend]
+    FE -->|Axios + JWT| API[Express 5 REST API]
+    FE -->|Tiles| OSM[OpenStreetMap via Leaflet]
 
-    FE --> API[Express REST API]
-
-    API --> AUTH[Authentication Module]
-    API --> DISC[Discovery Module]
-    API --> USER[User Management Module]
+    API --> AUTH[Auth & User Routes]
+    API --> SOCIAL[Favourites, Reviews & Recently Viewed]
+    API --> CAFES[Cafe Discovery & Photo Proxy]
 
     AUTH --> DB[(MongoDB)]
-    USER --> DB
+    SOCIAL --> DB
 
-    DISC --> GP[Google Places API]
-    FE --> MAP[Google Maps Platform]
+    CAFES --> CACHE[(Places Cache / Nearby Fallback)]
+    CAFES -->|X-Goog-Api-Key| GP[Google Places API New]
 ```
 
-### Architecture Components
+### Data & Photography Design
+- **MongoDB** stores only application-owned data (`Users`, `Favourites`, `Reviews`, `RecentlyViewed` referencing Google `placeId`s).
+- **Google API key privacy:** `GOOGLE_MAPS_API_KEY` stays strictly on the backend in `backend/.env` and is never exposed in frontend code or error responses.
+- **Quota & performance resilience:** `backend/services/googlePlacesService.js` caches search (`30m`), nearby (`30m`), and place details (`6h`) results in memory and OS temp storage, and falls back cleanly to area-aware Nearby Search (`places:searchNearby`) + indexed results if Google's `SearchTextRequest` daily quota is reached.
+- **Outlet-specific photography:** Curated local photos live in `frontend/public/cafe-images/` mapped strictly by exact `placeId` in `frontend/src/config/cafeImageMap.js` (never matched by cafe name alone). Outlets without curated or upstream photos automatically render the BREWLY crest placeholder (`CafePhoto.jsx`).
 
-**Frontend Layer**
+---
 
-Responsible for user interactions, location selection, cafe discovery, search filters and map visualisation.
+## API Endpoints
 
-**Backend Layer**
+Base URL: `http://localhost:5000/api`
 
-Responsible for request handling, business logic, authentication, validation and external API communication.
+| Group | Method & Path | Auth | Description |
+|---|---|:---:|---|
+| **Health** | `GET /api/health` | Public | API status and timestamp check |
+| **Auth** | `POST /api/auth/register` | Public | Register user account (validates name, email, 8+ char password) |
+| **Auth** | `POST /api/auth/login` | Public | Authenticate user and issue JWT |
+| **Auth** | `GET /api/auth/me` | JWT | Fetch authenticated user |
+| **Users** | `GET /api/users/profile` | JWT | Fetch profile info |
+| **Users** | `PUT /api/users/profile` | JWT | Update display name |
+| **Users** | `PUT /api/users/preferences` | JWT | Update taste/ambience preference tags |
+| **Cafes** | `GET /api/cafes/nearby?latitude=&longitude=&radius=` | Public | Live nearby cafes search |
+| **Cafes** | `GET /api/cafes/search?query=` | Public | Text search with cache & Nearby fallback |
+| **Cafes** | `GET /api/cafes/photo?name=&maxWidthPx=` | Public | Validated Google Places photo media proxy |
+| **Cafes** | `GET /api/cafes/:placeId` | Public | Detailed outlet info |
+| **Favourites** | `GET /api/favourites`, `POST /api/favourites`, `DELETE /api/favourites/:placeId` | JWT | Manage saved cafe `placeId`s |
+| **Reviews** | `GET /api/reviews/:placeId` | Public | List outlet reviews |
+| **Reviews** | `POST /api/reviews`, `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` | JWT | Create, edit, or delete user reviews |
+| **Recently Viewed** | `GET /api/recently-viewed`, `POST /api/recently-viewed`, `DELETE /api/recently-viewed` | JWT | Read, record, or clear viewing history |
 
-**Database Layer**
-
-Stores application-owned information such as user accounts, favourite references, recently viewed references and user-generated content where supported.
-
-**External Services**
-
-Google Places API provides cafe discovery information, while Google Maps Platform supports map-related functionality.
-
-## Data Management Strategy
-
-BREWLY uses Google Places API as its primary source for cafe discovery.
-
-MongoDB is reserved for application-specific information.
-
-Planned database collections:
-
-| Collection | Purpose |
-|---|---|
-| Users | User accounts and profile information |
-| Favourites | References to users' saved places |
-| Reviews | User-generated reviews, if enabled |
-| RecentlyViewed | References to recently explored places |
-
-Google Places data will be accessed and handled according to the applicable Google Maps Platform terms, attribution requirements and data-storage restrictions.
+---
 
 ## Project Structure
 
-The repository will maintain a separation between frontend and backend applications.
-
 ```text
-Brewly/
-│
+Brewly-1/
 ├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── utils/
+│   ├── config/db.js
+│   ├── controllers/         # auth, cafe, favourite, recentlyViewed, review, user
+│   ├── middleware/          # authMiddleware, errorMiddleware, validateMiddleware
+│   ├── models/              # User, Favourite, Review, RecentlyViewed
+│   ├── routes/              # authRoutes, userRoutes, cafeRoutes, favouriteRoutes, reviewRoutes, recentlyViewedRoutes
+│   ├── services/googlePlacesService.js
+│   ├── utils/               # asyncHandler, generateToken
+│   ├── .env.example
+│   ├── package.json
 │   └── server.js
 │
 ├── frontend/
 │   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── hooks/
-│       ├── pages/
-│       ├── services/
-│       └── App.jsx
+│   │   ├── cafe-images/     # Curated outlet images mapped by placeId
+│   │   └── favicon.png
+│   ├── src/
+│   │   ├── assets/images/brewly-logo.png
+│   │   ├── components/      # cafe/ (cards, map, filters, gallery, reviews), common/, layout/
+│   │   ├── config/cafeImageMap.js
+│   │   ├── context/         # AuthContext, ThemeContext
+│   │   ├── hooks/           # useAuth, useGeolocation, useTheme
+│   │   ├── pages/           # Home, Explore, CafeDetails, About, Login, Signup, Favourites, Profile
+│   │   ├── routes/AppRoutes.jsx
+│   │   ├── services/        # api, authService, cafeService, favouriteService, recentlyViewedService, reviewService, userService
+│   │   └── utils/           # distance, errorHandler, motionVariants, placeNormalizer
+│   ├── .env.example
+│   ├── index.html
+│   └── package.json
 │
 ├── .gitignore
-├── README.md
-└── .env.example
+└── README.md
 ```
 
-*The structure represents the planned architecture and will evolve during implementation.*
+---
+
+## Installation & Running Locally
+
+### Prerequisites
+- Node.js (v18+ recommended) and npm
+- MongoDB running locally or a MongoDB Atlas URI
+- Google Cloud API key with **Places API (New)** enabled
+
+### 1. Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env` based on [backend/.env.example](file:///C:/Users/HP/OneDrive/Desktop/Brewly-1/backend/.env.example):
+
+```env
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+MONGO_URI=mongodb://127.0.0.1:27017/brewly
+JWT_SECRET=replace_with_a_strong_secret
+GOOGLE_MAPS_API_KEY=your_google_places_api_key
+```
+
+Start the backend server:
+
+```bash
+npm run dev
+# or
+npm start
+```
+
+### 2. Frontend Setup
+
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env` based on [frontend/.env.example](file:///C:/Users/HP/OneDrive/Desktop/Brewly-1/frontend/.env.example):
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the Vite dev server (and verify lint/build):
+
+```bash
+npm run dev
+npm run lint
+npm run build
+```
+
+Open `http://localhost:5173` in your browser.
+
+---
+
+## Security Practices
+
+- Passwords hashed with `bcryptjs` prior to database storage; JWT verified on all protected user/social routes.
+- Google Places API keys kept exclusively in `backend/.env` and excluded from frontend bundles and sanitized error responses.
+- Strict regex validation (`places/<id>/photos/<id>`) and `Cross-Origin-Resource-Policy: cross-origin` headers on `/api/cafes/photo`.
+- Express request validation via `express-validator` and explicit CORS origin allowlisting via `CLIENT_URL`.
+
+---
 
 ## Development Roadmap
-
-Development is organised into the following phases to maintain a structured implementation process.
 
 | Phase | Activity | Status |
 |:---:|---|:---:|
 | 01 | Planning & Requirements | Completed |
 | 02 | GitHub Repository Setup | Completed |
-| 03 | README & Gitignore | In Progress |
-| 04 | Architecture & Database Design | Pending |
-| 05 | Backend Development | Pending |
-| 06 | API Testing | Pending |
-| 07 | Frontend Development | Pending |
-| 08 | Frontend-Backend Integration | Pending |
-| 09 | Complete Application Testing | Pending |
-| 10 | Security & Optimisation | Pending |
+| 03 | README & Gitignore | Completed |
+| 04 | Architecture & Database Design | Completed |
+| 05 | Backend Development | Completed |
+| 06 | API Testing | Completed |
+| 07 | Frontend Development (8 Pages, Theme & Motion) | Completed |
+| 08 | Frontend-Backend Integration | Completed |
+| 09 | Application Testing & Hardening | Completed |
+| 10 | Caching, Fallback & Verification | Completed |
 | 11 | Deployment | Pending |
-| 12 | Final Documentation & Release | Pending |
+| 12 | Final Release | Pending |
 
-## Installation & Setup
-
-The project is currently in its initial development stage.
-
-Detailed installation instructions, environment configuration and execution commands will be documented after the respective application components are implemented.
-
-### Prerequisites
-
-- Node.js
-- npm
-- MongoDB
-- Git
-- Google Maps Platform API credentials
-
-### Environment Variables
-
-Application credentials and configuration values will be managed through environment variables.
-
-Sensitive credentials, including API keys, database connection strings and authentication secrets, must not be committed to version control.
-
-## Security Considerations
-
-The application will incorporate the following security practices:
-
-- Password hashing before database storage.
-- JWT-based authentication.
-- Protected backend routes.
-- Input validation and sanitisation.
-- Environment-based secret management.
-- Restricted Google API keys.
-- Appropriate API error handling.
-- Secure database access.
-
-## Project Status
-
-**Current Status: Initial Development**
-
-The repository and project requirements have been established. Architecture design and implementation will proceed through the defined development phases.
+---
 
 ## Developer
 
-**Gargi Verma**
-
+**Gargi Verma**  
 B.Tech – Computer Science and Engineering
 
 ---
 
 <div align="center">
 
-**BREWLY**
-
+**BREWLY**  
 Discover. Explore. Sip.
 
 </div>

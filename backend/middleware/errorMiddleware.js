@@ -36,14 +36,22 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
-    // Upstream Google Places Axios error — return safe status/message without exposing keys
+    // Upstream Google Places Axios error — return safe status/message without exposing keys or project metadata
     if (err.isAxiosError && err.response) {
         const upstreamStatus = err.response.status;
-        const safeStatus =
-            upstreamStatus === 400 || upstreamStatus === 404 ? upstreamStatus : 502;
-        const upstreamMessage =
-            err.response.data?.error?.message ||
-            "External places service request failed";
+        const rawMessage = String(err.response.data?.error?.message || "");
+        const isQuota =
+            upstreamStatus === 429 ||
+            rawMessage.toLowerCase().includes("quota exceeded");
+
+        const safeStatus = isQuota
+            ? 503
+            : upstreamStatus === 400 || upstreamStatus === 404
+              ? upstreamStatus
+              : 502;
+        const upstreamMessage = isQuota
+            ? "Cafe discovery service is temporarily busy. Please try again shortly."
+            : rawMessage || "External places service request failed";
 
         return res.status(safeStatus).json({
             success: false,

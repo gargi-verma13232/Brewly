@@ -42,7 +42,6 @@ const INITIAL_FILTERS = {
   openNow: false,
   maxDistance: "",
   cuisine: "",
-  priceLevel: "",
 };
 
 const CATEGORY_QUERY_MAP = {
@@ -192,10 +191,6 @@ export default function Explore() {
         }
       }
 
-      if (filters.priceLevel && cafe.priceLevel !== filters.priceLevel) {
-        return false;
-      }
-
       return true;
     });
 
@@ -219,8 +214,7 @@ export default function Explore() {
     filters.minRating !== "0" ||
       filters.openNow ||
       filters.maxDistance ||
-      filters.cuisine ||
-      filters.priceLevel
+      filters.cuisine
   );
 
   function handleSearchSubmit(event) {
@@ -484,8 +478,10 @@ export default function Explore() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-[1.06fr_0.94fr] gap-6">
-              <div className="space-y-4">
+            viewMode === "map" ? (
+              <ShimmerSkeleton className="h-[460px] sm:h-[min(640px,calc(100vh-136px))] min-h-[420px] rounded-2xl" />
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {[0, 1, 2, 3].map((idx) => (
                   <div
                     key={idx}
@@ -501,31 +497,19 @@ export default function Explore() {
                   </div>
                 ))}
               </div>
-              <ShimmerSkeleton className="hidden md:block h-[520px] lg:h-[600px] rounded-2xl" />
-            </div>
+            )
           ) : error ? (
-            <div className="grid grid-cols-1 md:grid-cols-[1.06fr_0.94fr] gap-6 items-start">
-              <div className="rounded-2xl bg-[#fffdfb] dark:bg-[#221612] border border-[#eadfda] dark:border-[#3b2720] p-8 text-center">
-                <p className="text-[#743d23] dark:text-[#e6c3af] font-medium mb-3">
-                  {error}
-                </p>
-                <MagneticButton
-                  type="button"
-                  onClick={handleRetry}
-                  className="px-5 py-2.5 rounded-full bg-[#743d23] hover:bg-[#5c2e19] text-white text-sm font-semibold transition-colors"
-                >
-                  Try Again
-                </MagneticButton>
-              </div>
-              <div className="hidden md:block">
-                <ExploreMap
-                  cafes={[]}
-                  selectedCafe={null}
-                  onSelectCafe={setSelectedCafe}
-                  userCoords={coords}
-                  heightClass="h-[520px] lg:h-[600px]"
-                />
-              </div>
+            <div className="rounded-2xl bg-[#fffdfb] dark:bg-[#221612] border border-[#eadfda] dark:border-[#3b2720] p-8 text-center">
+              <p className="text-[#743d23] dark:text-[#e6c3af] font-medium mb-3">
+                {error}
+              </p>
+              <MagneticButton
+                type="button"
+                onClick={handleRetry}
+                className="px-5 py-2.5 rounded-full bg-[#743d23] hover:bg-[#5c2e19] text-white text-sm font-semibold transition-colors"
+              >
+                Try Again
+              </MagneticButton>
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -542,7 +526,7 @@ export default function Explore() {
                     selectedCafe={selectedCafe}
                     onSelectCafe={setSelectedCafe}
                     userCoords={coords}
-                    heightClass="h-[540px] sm:h-[620px]"
+                    heightClass="h-[460px] sm:h-[min(640px,calc(100vh-136px))] min-h-[420px]"
                   />
                 </motion.div>
               ) : (
@@ -552,15 +536,13 @@ export default function Explore() {
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  className="grid grid-cols-1 md:grid-cols-[1.06fr_0.94fr] gap-6 items-start"
                 >
-                  {/* Left List with LayoutGroup reordering */}
                   <LayoutGroup id="explore-results-list">
                     <motion.div
                       variants={staggerContainer(0.05, 0.02)}
                       initial="hidden"
                       animate="visible"
-                      className="space-y-4"
+                      className="grid grid-cols-1 lg:grid-cols-2 gap-5"
                     >
                       <AnimatePresence mode="popLayout">
                         {filteredCafes.length > 0 ? (
@@ -581,7 +563,7 @@ export default function Explore() {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
-                            className="rounded-2xl bg-[#fffdfb] dark:bg-[#221612] border border-[#eadfda] dark:border-[#3b2720] p-8 text-center"
+                            className="col-span-full rounded-2xl bg-[#fffdfb] dark:bg-[#221612] border border-[#eadfda] dark:border-[#3b2720] p-8 text-center"
                           >
                             <p className="font-display text-xl font-bold text-[#492515] dark:text-[#f7ece6] mb-1.5">
                               No matching cafes found
@@ -616,17 +598,6 @@ export default function Explore() {
                       </AnimatePresence>
                     </motion.div>
                   </LayoutGroup>
-
-                  {/* Right Sticky Interactive Map (tablet & desktop) */}
-                  <div className="hidden md:block md:sticky md:top-[92px]">
-                    <ExploreMap
-                      cafes={filteredCafes}
-                      selectedCafe={selectedCafe}
-                      onSelectCafe={setSelectedCafe}
-                      userCoords={coords}
-                      heightClass="h-[520px] lg:h-[600px]"
-                    />
-                  </div>
                 </motion.div>
               )}
             </AnimatePresence>

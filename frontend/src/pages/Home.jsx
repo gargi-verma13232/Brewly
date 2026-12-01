@@ -28,6 +28,7 @@ import {
   fadeUpItem,
   staggerContainer,
 } from "../utils/motionVariants";
+import brewlyLogo from "../assets/images/brewly-logo.png";
 
 const HERO_DECORATIVE_IMAGE =
   "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85";
@@ -327,10 +328,10 @@ export default function Home() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-[#492515] dark:text-[#f7ece6] p-8 text-center">
-                      <Coffee
-                        size={56}
-                        strokeWidth={1.5}
-                        className="text-[#743d23] dark:text-[#dfb59d]"
+                      <img
+                        src={brewlyLogo}
+                        alt="BREWLY logo"
+                        className="w-32 h-32 object-contain drop-shadow-md"
                       />
                       <p className="font-display text-2xl font-bold">
                         BREWLY Coffee Moments

@@ -18,7 +18,7 @@ export default function MaskedText({
         initial={initial}
         animate={inView ? undefined : target}
         whileInView={inView ? target : undefined}
-        viewport={inView ? { once: true, amount: 0.4 } : undefined}
+        viewport={inView ? { once: true, amount: 0.1 } : undefined}
         transition={{ duration, delay, ease: BREWLY_EASE }}
       >
         {children}

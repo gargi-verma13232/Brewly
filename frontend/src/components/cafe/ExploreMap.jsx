@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ArrowRight, Navigation, Star, X } from "lucide-react";
@@ -6,33 +6,31 @@ import { AnimatePresence, motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { BREWLY_EASE } from "../../utils/motionVariants";
 import CafePhoto from "../common/CafePhoto";
+import brewlyLogo from "../../assets/images/brewly-logo.png";
 
 const DEFAULT_CENTER = [28.5494, 77.2001]; // South Delhi fallback
 
 function createCafePinIcon(isSelected) {
-  const bg = isSelected ? "#743d23" : "#a66bc0";
-  const ring = isSelected ? "#ead8f0" : "#ffffff";
-  const size = isSelected ? 40 : 34;
+  const border = isSelected ? "#743d23" : "#a66bc0";
+  const halo = isSelected ? "0 0 0 3px #ead8f0, 0 8px 18px rgba(73,37,21,0.34)" : "0 6px 16px rgba(73,37,21,0.26)";
+  const size = isSelected ? 44 : 36;
 
   const html = `
     <div class="brewly-pin-inner ${isSelected ? "brewly-pin-selected" : ""}" style="
       width: ${size}px;
       height: ${size}px;
       border-radius: 9999px;
-      background: ${bg};
-      border: 3px solid ${ring};
-      box-shadow: 0 6px 16px rgba(73,37,21,0.28);
+      background: #fff8f5;
+      border: ${isSelected ? 3 : 2.5}px solid ${border};
+      box-shadow: ${halo};
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      padding: 2px;
       transition: transform 0.18s ease;
     ">
-      <svg width="${isSelected ? 18 : 15}" height="${isSelected ? 18 : 15}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 2v2"/>
-        <path d="M14 2v2"/>
-        <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
-        <path d="M6 2v2"/>
-      </svg>
+      <img src="${brewlyLogo}" alt="" style="width: 100%; height: 100%; object-fit: contain; border-radius: 9999px; pointer-events: none;" />
     </div>
   `;
 
@@ -67,7 +65,7 @@ export default function ExploreMap({
   selectedCafe,
   onSelectCafe,
   userCoords = null,
-  heightClass = "h-[520px] lg:h-[600px]",
+  heightClass = "h-[460px] md:h-[min(560px,calc(100vh-116px))] lg:h-[min(600px,calc(100vh-116px))] min-h-[420px]",
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -90,6 +88,50 @@ export default function ExploreMap({
   );
 
   const selectedId = selectedCafe?.placeId || selectedCafe?.id || null;
+  const skipNextPanRef = useRef(true);
+  const needsInitialFitRef = useRef(true);
+
+  const fitMapBounds = useCallback(() => {
+    const map = mapRef.current;
+    const node = containerRef.current;
+    if (!map || !node || node.clientWidth === 0 || node.clientHeight === 0) {
+      return false;
+    }
+
+    map.invalidateSize({ pan: false });
+
+    if (mappableCafes.length > 0) {
+      const bounds = L.latLngBounds(
+        mappableCafes.map((c) => [c.location.latitude, c.location.longitude])
+      );
+      if (
+        Number.isFinite(userCoords?.latitude) &&
+        Number.isFinite(userCoords?.longitude)
+      ) {
+        bounds.extend([userCoords.latitude, userCoords.longitude]);
+      }
+      map.fitBounds(bounds, {
+        paddingTopLeft: [44, 44],
+        paddingBottomRight: [44, 120],
+        maxZoom: mappableCafes.length === 1 ? 15 : 14,
+      });
+    } else if (
+      Number.isFinite(userCoords?.latitude) &&
+      Number.isFinite(userCoords?.longitude)
+    ) {
+      map.setView([userCoords.latitude, userCoords.longitude], 13);
+    } else {
+      map.setView(DEFAULT_CENTER, 13);
+    }
+
+    needsInitialFitRef.current = false;
+    return true;
+  }, [mappableCafes, userCoords]);
+
+  const fitMapBoundsRef = useRef(fitMapBounds);
+  useEffect(() => {
+    fitMapBoundsRef.current = fitMapBounds;
+  }, [fitMapBounds]);
 
   // Initialize Leaflet map safely under React 19 StrictMode
   useEffect(() => {
@@ -113,25 +155,37 @@ export default function ExploreMap({
     mapRef.current = map;
     layerGroupRef.current = layerGroup;
 
+    const rafId = window.requestAnimationFrame(() => {
+      fitMapBoundsRef.current();
+    });
+
     const invalidateTimer = window.setTimeout(() => {
-      map.invalidateSize();
-    }, 60);
+      map.invalidateSize({ pan: false });
+      if (needsInitialFitRef.current) {
+        fitMapBoundsRef.current();
+      }
+    }, 180);
 
     let observer = null;
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(() => {
-        map.invalidateSize();
+        map.invalidateSize({ pan: false });
+        if (needsInitialFitRef.current) {
+          fitMapBoundsRef.current();
+        }
       });
       observer.observe(node);
     }
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.clearTimeout(invalidateTimer);
       observer?.disconnect();
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
       prevBoundsKeyRef.current = "";
+      needsInitialFitRef.current = true;
     };
   }, []);
 
@@ -186,30 +240,21 @@ export default function ExploreMap({
 
     if (prevBoundsKeyRef.current === boundsKey) return;
     prevBoundsKeyRef.current = boundsKey;
+    skipNextPanRef.current = true;
+    needsInitialFitRef.current = true;
 
-    if (mappableCafes.length > 0) {
-      const bounds = L.latLngBounds(
-        mappableCafes.map((c) => [c.location.latitude, c.location.longitude])
-      );
-      if (
-        Number.isFinite(userCoords?.latitude) &&
-        Number.isFinite(userCoords?.longitude)
-      ) {
-        bounds.extend([userCoords.latitude, userCoords.longitude]);
-      }
-      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
-    } else if (
-      Number.isFinite(userCoords?.latitude) &&
-      Number.isFinite(userCoords?.longitude)
-    ) {
-      map.setView([userCoords.latitude, userCoords.longitude], 13);
-    } else {
-      map.setView(DEFAULT_CENTER, 13);
-    }
-  }, [mappableCafes, userCoords]);
+    window.requestAnimationFrame(() => {
+      fitMapBounds();
+    });
+  }, [fitMapBounds, mappableCafes, userCoords]);
 
-  // Pan smoothly to selected cafe
+  // Pan smoothly to selected cafe when the user selects a specific outlet
   useEffect(() => {
+    if (skipNextPanRef.current) {
+      skipNextPanRef.current = false;
+      return;
+    }
+
     const map = mapRef.current;
     if (!map || !selectedCafe) return;
 
@@ -239,7 +284,7 @@ export default function ExploreMap({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.24, ease: BREWLY_EASE }}
-            className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-[340px] z-[400] rounded-2xl bg-[#fffdfb] dark:bg-[#241712] border border-[#eadfda] dark:border-[#3f2a22] shadow-[0_12px_30px_rgba(73,37,21,0.18)] p-3 flex items-center gap-3"
+            className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto sm:w-[330px] z-[500] rounded-2xl bg-[#fffdfb] dark:bg-[#241712] border border-[#eadfda] dark:border-[#3f2a22] shadow-[0_12px_30px_rgba(73,37,21,0.18)] p-3 flex items-center gap-3"
           >
             <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#f2e7e1] dark:bg-[#2e1f19] shrink-0">
               <CafePhoto

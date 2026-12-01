@@ -1,18 +1,25 @@
 import api from "../services/api";
+import { getManualCafePhotos } from "../config/cafeImageMap";
 import { calculateDistanceKm } from "./distance";
 
 const API_BASE_URL = (api.defaults.baseURL || "http://localhost:5000/api").replace(/\/+$/, "");
 
 /**
- * Builds a backend-proxied Google Places photo URL without exposing API keys.
+ * Builds an image URL for either a direct/local asset path or a backend-proxied Google Places photo.
  */
 export function buildPlacePhotoUrl(photo, maxWidthPx = 800) {
   if (!photo) return null;
 
   if (typeof photo === "string") {
-    return photo.startsWith("http")
-      ? photo
-      : `${API_BASE_URL}/cafes/photo?name=${encodeURIComponent(photo)}&maxWidthPx=${maxWidthPx}`;
+    if (
+      photo.startsWith("http") ||
+      photo.startsWith("/") ||
+      photo.startsWith("data:") ||
+      photo.startsWith("blob:")
+    ) {
+      return photo;
+    }
+    return `${API_BASE_URL}/cafes/photo?name=${encodeURIComponent(photo)}&maxWidthPx=${maxWidthPx}`;
   }
 
   if (photo.url) return photo.url;
@@ -42,7 +49,8 @@ export function normalizeCafe(raw, userCoords = null) {
     longitude: Number.isFinite(Number(lng)) ? Number(lng) : null,
   };
 
-  const photos = Array.isArray(raw.photos)
+  const manualPhotos = getManualCafePhotos(placeId);
+  const googlePhotos = Array.isArray(raw.photos)
     ? raw.photos
         .map((photo) => ({
           name: photo?.name || "",
@@ -52,11 +60,16 @@ export function normalizeCafe(raw, userCoords = null) {
           authorAttributions: Array.isArray(photo?.authorAttributions)
             ? photo.authorAttributions
             : [],
+          source: photo?.source || "google",
         }))
         .filter((photo) => Boolean(photo.url))
     : [];
 
-  const primaryPhotoUrl = photos[0]?.url || raw.photoUrl || raw.imageUrl || null;
+  const photos = manualPhotos.length > 0 ? manualPhotos : googlePhotos;
+  const primaryPhotoUrl =
+    photos[0]?.url ||
+    (manualPhotos.length === 0 ? raw.photoUrl || raw.imageUrl : null) ||
+    null;
   const openingHours = raw.currentOpeningHours || null;
 
   const googleMapsUrl = placeId
