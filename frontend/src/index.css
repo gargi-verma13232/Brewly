@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,500..800;1,500..800&display=swap');
+@import "tailwindcss";
+
+:root {
+  --cream: #fff8f5;
+  --cream-soft: #fffdfb;
+  --mocha: #743d23;
+  --brown: #492515;
+  --brown-body: #3b2116;
+  --lavender: #ead8f0;
+  --lavender-dark: #a66bc0;
+}
+
+@layer base {
+  html {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--brown-body);
+    background-color: var(--cream);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background-color: var(--cream);
+    color: var(--brown-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}
+
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Leaflet map refinements to stay below sticky navbar and match BREWLY palette */
+.leaflet-container {
+  font-family: 'DM Sans', sans-serif;
+  z-index: 1;
+}
+
+.leaflet-control-zoom a {
+  color: #492515 !important;
+  background-color: #fffdfb !important;
+  border-color: #eadfda !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #f7eee9 !important;
+}
+
+.brewly-map-pin {
+  background: transparent;
+  border: none;
+}
